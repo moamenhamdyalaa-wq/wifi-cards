@@ -55,14 +55,14 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/wifi-cards-1.0.apk
+          cp app/build/outputs/apk/release/app-release.apk out/wifi-cards-1.1.apk
           ls -la out
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: كروت الواي فاي 1.0
+          tag_name: v1.1
+          name: كروت الواي فاي 1.1
           body: |
             تطبيق «كروت الواي فاي» — توليد كروت ضيوف لميكروتك وطباعتها A4.
 
@@ -70,4 +70,4 @@ jobs:
             - توليد 20 كارت تلقائيًا بعد الاتصال، وكل الإعدادات قابلة للتغيير.
             - إنشاء الكروت على الراوتر بتأكيد لكل كارت.
             - تصدير .rsc / CSV، وطباعة/PDF لكروت A4.
-          files: out/wifi-cards-1.0.apk
+          files: out/wifi-cards-1.1.apk
