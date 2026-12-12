@@ -17,7 +17,14 @@ jobs:
 
       - name: Unpack sources
         run: |
-          if [ -f app-src.zip ]; then unzip -o app-src.zip -d . ; rm -f app-src.zip ; fi
+          shopt -s nullglob
+          found=0
+          for z in *.zip; do
+            echo "Unpacking $z"
+            unzip -o "$z" -d .
+            found=1
+          done
+          if [ "$found" = "0" ]; then echo "No source zip in repo root"; fi
           ls -la
 
       - name: Set up JDK 17
