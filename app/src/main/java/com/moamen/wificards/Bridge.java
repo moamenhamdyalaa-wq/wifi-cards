@@ -173,25 +173,10 @@ public class Bridge {
             if (batch == null) return fail("الدفعة مش موجودة");
             String html = Sheet.build(batch, p.optInt("perPage", 8), p.optString("ssid", ""), p.optString("title", ""));
             if (html == null) return fail("مفيش كروت صالحة للطباعة في الدفعة دي");
-            final String job = "krooot-" + Exporter.safeName(batch.optString("label", ""));
-            Exporter.exportPdf(act, html, job, new Exporter.Cb() {
-                @Override
-                public void done(File file, String error) {
-                    if (file == null) {
-                        deliver("pdf", fail(error == null ? "فشل إنشاء ملف PDF" : error));
-                        return;
-                    }
-                    Exporter.share(act, file);
-                    JSONObject o = new JSONObject();
-                    try {
-                        o.put("file", file.getName());
-                        o.put("bytes", file.length());
-                    } catch (Exception ignored) {
-                    }
-                    deliver("pdf", okJson(o));
-                }
-            });
-            return "{\"ok\":true,\"pending\":true}";
+            Exporter.printSheet(act, html, "krooot-" + Exporter.safeName(batch.optString("label", "")));
+            JSONObject o = new JSONObject();
+            o.put("print", true);
+            return okJson(o);
         }
 
         return fail("عملية غير معروفة: " + op);
