@@ -324,7 +324,8 @@
       }).join('') + '</div>' +
       '<div style="height:14px"></div>' +
       '<button class="btn primary" data-act="do-print">طباعة</button>' +
-      '<div class="btn-row"><button class="btn soft small" data-act="do-pdf">حفظ PDF ومشاركة</button></div>' +
+      '<div class="btn-row"><button class="btn soft small" data-act="do-pdf">حفظ PDF</button></div>' +
+      '<div class="hint" style="text-align:center">للـ PDF: من شاشة الطباعة اختار «حفظ كملف PDF».</div>' +
       '<button class="link" data-act="close-sheet" style="width:100%">إلغاء</button>' +
       '</div></div>';
   }
@@ -423,22 +424,8 @@
   }
 
   async function doPdf() {
-    var mssid = $('mssid'), mtitle = $('mtitle');
-    if (mssid) S.opts.ssid = mssid.value;
-    if (mtitle) S.opts.title = mtitle.value;
-    await saveBatch();
-    overlay('بنعمل ملف PDF', 'ثواني...');
-    var done = new Promise(function (res) { pending['pdf'] = res; });
-    var r = await ncall('sheet.pdf', {
-      id: S.batch.id, perPage: S.opts.perPage, ssid: S.opts.ssid, title: S.opts.title
-    });
-    if (!r.ok) { hideOverlay(); toast(r.error || 'فشل إنشاء PDF', true); return; }
-    var res = await done;
-    hideOverlay();
-    S.sheet = false;
-    render();
-    if (res && res.ok) toast('ملف PDF جاهز للمشاركة');
-    else toast((res && res.error) || 'فشل إنشاء PDF', true);
+    toast('من شاشة الطباعة اختار «حفظ كملف PDF»');
+    await doPrint();
   }
 
   async function loadHistory() {
