@@ -29,10 +29,6 @@ import java.util.Locale;
 /** Printing, PDF export and file sharing. */
 public class Exporter {
 
-    public interface Cb {
-        void done(File file, String error);
-    }
-
     // -------------------------------------------------------------- printing
 
     private static WebView attach(Activity a) {
@@ -72,78 +68,6 @@ public class Exporter {
                             pm.print(job, wv.createPrintDocumentAdapter(job), attrs);
                         } catch (Throwable t) {
                             // nothing else to do: the print sheet could not open
-                        }
-                    }
-                });
-                wv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
-            }
-        });
-    }
-
-    public static void exportPdf(final Activity a, final String html, final String job, final Cb cb) {
-        a.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                final WebView wv = attach(a);
-                wv.setWebViewClient(new WebViewClient() {
-                    @Override
-                    public void onPageFinished(WebView v, String url) {
-                        try {
-                            final PrintDocumentAdapter adapter = wv.createPrintDocumentAdapter(job);
-                            PrintAttributes attrs = new PrintAttributes.Builder()
-                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                                    .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                                    .build();
-                            final File out = new File(ShareProvider.dir(a), job + ".pdf");
-                            adapter.onStart();
-                            adapter.onLayout(null, attrs, new android.os.CancellationSignal(), new PrintDocumentAdapter.LayoutResultCallback() {
-                                @Override
-                                public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
-                                    try {
-                                        final ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out,
-                                                ParcelFileDescriptor.MODE_CREATE
-                                                        | ParcelFileDescriptor.MODE_READ_WRITE
-                                                        | ParcelFileDescriptor.MODE_TRUNCATE);
-                                        adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, pfd,
-                                                new android.os.CancellationSignal(),
-                                                new PrintDocumentAdapter.WriteResultCallback() {
-                                                    @Override
-                                                    public void onWriteFinished(PageRange[] pages) {
-                                                        try {
-                                                            pfd.close();
-                                                        } catch (Exception ignored) {
-                                                        }
-                                                        detach(wv);
-                                                        cb.done(out.exists() && out.length() > 0 ? out : null,
-                                                                out.exists() && out.length() > 0 ? null : "ملف PDF طلع فاضي");
-                                                    }
-
-                                                    @Override
-                                                    public void onWriteFailed(CharSequence error) {
-                                                        try {
-                                                            pfd.close();
-                                                        } catch (Exception ignored) {
-                                                        }
-                                                        detach(wv);
-                                                        cb.done(null, "فشل إنشاء ملف PDF");
-                                                    }
-                                                });
-                                    } catch (Throwable t) {
-                                        detach(wv);
-                                        cb.done(null, "فشل إنشاء ملف PDF");
-                                    }
-                                }
-
-                                @Override
-                                public void onLayoutFailed(CharSequence error) {
-                                    detach(wv);
-                                    cb.done(null, "فشل تحضير صفحات PDF");
-                                }
-                            }, null);
-                        } catch (Throwable t) {
-                            detach(wv);
-                            cb.done(null, "فشل إنشاء ملف PDF");
                         }
                     }
                 });
